@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Video PCDN Guard
 // @namespace    https://github.com/curoky/userscripts
-// @version      0.6.0
+// @version      0.6.1
 // @description  限制斗鱼、虎牙和哔哩哔哩经实测的视频 PCDN，展示本页状态。
 // @author       curoky
 // @homepageURL  https://github.com/curoky/userscripts
@@ -86,6 +86,8 @@
 			for (const key of ["RTCPeerConnection", "webkitRTCPeerConnection"]) {
 				const native = browser[key];
 				if (typeof native !== "function") continue;
+				const prototype = native.prototype;
+				if (typeof prototype?.setConfiguration !== "function") continue;
 				let wrapped = constructors.get(native);
 				if (!wrapped) {
 					wrapped = new Proxy(native, { construct(target, args, newTarget) {
@@ -95,7 +97,6 @@
 					constructors.set(native, wrapped);
 				}
 				browser[key] = wrapped;
-				const prototype = native.prototype;
 				if (!prototypes.has(prototype)) {
 					prototypes.add(prototype);
 					prototype.setConfiguration = new Proxy(prototype.setConfiguration, { apply(target, receiver, args) {
@@ -231,7 +232,7 @@
 		return "路径未知";
 	}
 	function monitorRtcUploads(page) {
-		if (typeof page.RTCPeerConnection?.prototype.getStats !== "function") return () => "浏览器不支持 WebRTC 统计";
+		if (typeof page.RTCPeerConnection?.prototype?.getStats !== "function") return () => "当前页面无法读取 WebRTC 统计";
 		const peers = /* @__PURE__ */ new Map();
 		const paths = /* @__PURE__ */ new Set();
 		let timer;

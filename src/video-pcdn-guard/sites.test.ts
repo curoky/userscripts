@@ -4,13 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Page } from "./guard.ts";
 import { protectCurrentSite } from "./sites.ts";
 
-function openPage(url: string, enabled?: boolean) {
+function makePage(url: string, enabled?: boolean) {
   vi.stubGlobal(
     "GM_getValue",
     (_key: string, defaultValue: boolean) => enabled ?? defaultValue,
   );
   const location = new URL(url);
-  const page = {
+  return {
     location,
     document: { baseURI: url },
     URL,
@@ -38,6 +38,10 @@ function openPage(url: string, enabled?: boolean) {
       constructor(readonly url: string) {}
     },
   } as unknown as Page;
+}
+
+function openPage(url: string, enabled?: boolean) {
+  const page = makePage(url, enabled);
   protectCurrentSite(page);
   return page;
 }
@@ -170,6 +174,38 @@ describe("PCDN endpoint selection", () => {
       connection.setConfiguration(ice("stun6-2.chat.bilibili.com")),
     ).toThrow("Video PCDN Guard blocked WebRTC");
   });
+
+  it.each([
+    ["without a prototype", class Peer {}.bind(null)],
+    ["without setConfiguration", class Peer {}],
+  ])(
+    "keeps Bilibili Live protection and menus when WebRTC is %s",
+    (_shape, peer) => {
+      const page = makePage("https://live.bilibili.com/22625383");
+      Object.defineProperty(page, "top", { value: page });
+      page.RTCPeerConnection = peer as unknown as typeof RTCPeerConnection;
+      const register = vi.fn();
+      vi.stubGlobal("GM_registerMenuCommand", register);
+      vi.stubGlobal("GM_getValue", () => true);
+
+      protectCurrentSite(page);
+
+      expect(page.RTCPeerConnection).toBe(peer);
+      expect(register).toHaveBeenCalledWith(
+        "Video PCDN Guard：查看本页状态",
+        expect.any(Function),
+      );
+      const xhr = new page.XMLHttpRequest();
+      xhr.open(
+        "GET",
+        "https://api.live.bilibili.com/xlive/open-interface/v2/tracker/conf",
+      );
+      expect(() => xhr.send()).toThrow("Video PCDN Guard blocked XHR");
+      expect(
+        () => new page.WebSocket("wss://tracker.chat.bilibili.com/"),
+      ).toThrow("Video PCDN Guard blocked WebSocket");
+    },
+  );
 
   it("blocks Bilibili Live tracker XHR at send and permits a later media request", () => {
     const page = openPage("https://live.bilibili.com/55");

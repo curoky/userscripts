@@ -16,8 +16,8 @@ function connectionType(peer: RTCPeerConnection): string {
 
 export function monitorRtcUploads(page: Page): () => string {
   const native = page.RTCPeerConnection;
-  if (typeof native?.prototype.getStats !== "function")
-    return () => "浏览器不支持 WebRTC 统计";
+  if (typeof native?.prototype?.getStats !== "function")
+    return () => "当前页面无法读取 WebRTC 统计";
 
   const peers = new Map<RTCPeerConnection, Map<string, number>>();
   const paths = new Set<string>();

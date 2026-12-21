@@ -95,6 +95,9 @@ export function createGuard(page: Page, label: string) {
     ] as const) {
       const native = browser[key];
       if (typeof native !== "function") continue;
+      const prototype = native.prototype;
+      // A page or another script can replace the browser constructor.
+      if (typeof prototype?.setConfiguration !== "function") continue;
       let wrapped = constructors.get(native);
       if (!wrapped) {
         wrapped = new Proxy(native, {
@@ -106,7 +109,6 @@ export function createGuard(page: Page, label: string) {
         constructors.set(native, wrapped);
       }
       browser[key] = wrapped;
-      const prototype = native.prototype;
       if (!prototypes.has(prototype)) {
         prototypes.add(prototype);
         prototype.setConfiguration = new Proxy(prototype.setConfiguration, {
