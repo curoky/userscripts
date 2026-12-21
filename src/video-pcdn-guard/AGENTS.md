@@ -2,7 +2,7 @@
 
 ## Scope
 
-在虎牙和 B 站桌面网页的 `document-start` 阶段限制已实测的视频 PCDN；斗鱼和 YouTube 只展示状态。`sites.ts` 中的平台函数决定拦截的 API 和匹配条件，`guard.ts` 包装页面 API 和记录命中。Violentmonkey 菜单按平台保存开关并刷新；B 站点播与直播共享开关。
+在斗鱼、虎牙和 B 站桌面网页的 `document-start` 阶段限制已实测的视频 PCDN；YouTube 只展示状态。`sites.ts` 中的平台函数决定拦截的 API 和匹配条件，`guard.ts` 包装页面 API 和记录命中。Violentmonkey 菜单按平台保存开关并刷新；B 站点播与直播共享开关。
 
 ## Evidence first
 
@@ -12,9 +12,10 @@
 
 ## Playback boundaries
 
+- 斗鱼只拦 XHR 的分发配置入口，保留 WebRTC、正常媒体和弹幕。直接阻止下游 ICE 建连会使播放器频繁重试。
 - 虎牙匹配 P2P 媒体切片与播放器的 ICE 端点，保留 `chat-` 切片、弹幕 WebSocket 和普通 FLV 线路。
 - B 站只匹配已确认的 PCDN 发现和信令，不阻止 `mcdn.bilivideo.cn` 等 HTTP 媒体下载。
-- 斗鱼与 YouTube 保留原生 API，状态面板显示没有已实测的规则。
+- YouTube 保留原生 API，状态面板显示没有已实测的规则。
 
 脚本没有主动网络请求，不修改站点存储。拦截只覆盖匹配页面里的 API 调用，浏览器网络栈和独立 Worker 不在覆盖范围内。控制台只打印命中的机制与主机名。
 

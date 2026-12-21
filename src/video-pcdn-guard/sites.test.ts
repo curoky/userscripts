@@ -108,17 +108,32 @@ describe("PCDN endpoint selection", () => {
     ).not.toThrow();
   });
 
-  it("leaves Douyu's candidate endpoints untouched without a verified rule", () => {
-    const page = openPage("https://www.douyu.com/6588", true);
+  it("blocks Douyu PCDN discovery without blocking media or other connections", () => {
+    const page = openPage("https://www.douyu.com/3830391");
     const xhr = new page.XMLHttpRequest();
     xhr.open("POST", "https://sdkapi.douyucdn.cn/p2p?from=web");
-    expect(() => xhr.send()).not.toThrow();
-    xhr.open("GET", "https://huos3a.douyucdn2.cn/live/123.flv");
-    expect(() => xhr.send()).not.toThrow();
+    expect(() => xhr.send()).toThrow("Video PCDN Guard blocked XHR");
+    for (const url of [
+      "https://huos3a.douyucdn2.cn/live/123.flv",
+      "https://sdkapi-unity.douyucdn.cn/live/123.xs",
+      "https://sdkapi.douyucdn.cn/p2p/get_txsecret",
+    ]) {
+      xhr.open("GET", url);
+      expect(() => xhr.send()).not.toThrow();
+    }
     expect(
       () => new page.WebSocket("wss://danmuproxy.douyu.com/"),
     ).not.toThrow();
-    expect(() => new page.RTCPeerConnection(ice("0"))).not.toThrow();
+    expect(
+      () => new page.RTCPeerConnection(ice("srflx.douyucdn.cn")),
+    ).not.toThrow();
+  });
+
+  it("allows Douyu PCDN discovery when protection is disabled", () => {
+    const page = openPage("https://www.douyu.com/3830391", false);
+    const xhr = new page.XMLHttpRequest();
+    xhr.open("POST", "https://sdkapi.douyucdn.cn/p2p");
+    expect(() => xhr.send()).not.toThrow();
   });
 
   it("distinguishes Bilibili trackers from media caches and chat", async () => {

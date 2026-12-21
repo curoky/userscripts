@@ -3,8 +3,8 @@ import { defineConfig } from "tsdown";
 const metadata = `// ==UserScript==
 // @name         Video PCDN Guard
 // @namespace    https://github.com/curoky/userscripts
-// @version      0.5.1
-// @description  限制虎牙和哔哩哔哩经实测的视频 PCDN，展示本页状态。
+// @version      0.6.0
+// @description  限制斗鱼、虎牙和哔哩哔哩经实测的视频 PCDN，展示本页状态。
 // @author       curoky
 // @homepageURL  https://github.com/curoky/userscripts
 // @supportURL   https://github.com/curoky/userscripts/issues

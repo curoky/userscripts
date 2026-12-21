@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Video PCDN Guard
 // @namespace    https://github.com/curoky/userscripts
-// @version      0.5.1
-// @description  限制虎牙和哔哩哔哩经实测的视频 PCDN，展示本页状态。
+// @version      0.6.0
+// @description  限制斗鱼、虎牙和哔哩哔哩经实测的视频 PCDN，展示本页状态。
 // @author       curoky
 // @homepageURL  https://github.com/curoky/userscripts
 // @supportURL   https://github.com/curoky/userscripts/issues
@@ -449,6 +449,11 @@
 			registerMenus
 		};
 	}
+	function protectDouyu(page) {
+		const { guard, registerMenus } = setupSite(page, "douyu", "斗鱼");
+		guard?.blockXhr(({ hostname, pathname }) => hostname === "sdkapi.douyucdn.cn" && pathname === "/p2p");
+		registerMenus();
+	}
 	function protectHuya(page) {
 		const { guard, registerMenus } = setupSite(page, "huya", "虎牙");
 		if (guard) {
@@ -470,13 +475,10 @@
 		}
 		registerMenus();
 	}
-	function showUnverifiedSite(page, label) {
-		registerStatusMenu(page, label, void 0, { inactiveMessage: "尚无已实测的 PCDN 规则" });
-	}
 	function protectCurrentSite(page) {
 		switch (page.location.hostname) {
 			case "www.douyu.com":
-				showUnverifiedSite(page, "斗鱼");
+				protectDouyu(page);
 				break;
 			case "www.huya.com":
 				protectHuya(page);
@@ -485,7 +487,7 @@
 			case "live.bilibili.com":
 				protectBilibili(page);
 				break;
-			case "www.youtube.com": showUnverifiedSite(page, "YouTube");
+			case "www.youtube.com": registerStatusMenu(page, "YouTube", void 0, { inactiveMessage: "尚无已实测的 PCDN 规则" });
 		}
 	}
 

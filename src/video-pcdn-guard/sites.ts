@@ -48,6 +48,16 @@ function setupSite(page: Page, id: string, label: string) {
   return { guard, registerMenus };
 }
 
+function protectDouyu(page: Page) {
+  const { guard, registerMenus } = setupSite(page, "douyu", "斗鱼");
+  // Stop discovery before the player starts retrying peer connections.
+  guard?.blockXhr(
+    ({ hostname, pathname }) =>
+      hostname === "sdkapi.douyucdn.cn" && pathname === "/p2p",
+  );
+  registerMenus();
+}
+
 function protectHuya(page: Page) {
   const { guard, registerMenus } = setupSite(page, "huya", "虎牙");
   if (guard) {
@@ -97,16 +107,10 @@ function protectBilibili(page: Page) {
   registerMenus();
 }
 
-function showUnverifiedSite(page: Page, label: string) {
-  registerStatusMenu(page, label, undefined, {
-    inactiveMessage: "尚无已实测的 PCDN 规则",
-  });
-}
-
 export function protectCurrentSite(page: Page): void {
   switch (page.location.hostname) {
     case "www.douyu.com":
-      showUnverifiedSite(page, "斗鱼");
+      protectDouyu(page);
       break;
     case "www.huya.com":
       protectHuya(page);
@@ -116,7 +120,9 @@ export function protectCurrentSite(page: Page): void {
       protectBilibili(page);
       break;
     case "www.youtube.com":
-      showUnverifiedSite(page, "YouTube");
+      registerStatusMenu(page, "YouTube", undefined, {
+        inactiveMessage: "尚无已实测的 PCDN 规则",
+      });
       break;
   }
 }
