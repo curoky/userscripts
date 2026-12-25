@@ -8,6 +8,7 @@
 
 - [GitHub Trending Blacklist](src/github-trending-blacklist/AGENTS.md)：隐藏 GitHub Trending 中不想再看到的 repository。
 - [GitHub Trending Language Priorities](src/github-trending-language-priorities/AGENTS.md)：将常用编程语言移动到 GitHub Trending 语言菜单顶部。
+- [HLS Prefetch Boost](src/hls-prefetch-boost/AGENTS.md)：为网页中的 hls.js 播放器提供激进缓冲、后台并发分片预取与快进窗口优化。
 - [JD Bill Exporter](src/jd-bill-exporter/AGENTS.md)：按年导出京东订单 CSV，保留拆单父子关系并避免重复汇总。
 - [Plyr Seek Time](src/plyr-seek-time/AGENTS.md)：将网页中 Plyr 播放器的快进/快退步长覆写为 5 秒。
 - [Video PCDN Guard](src/video-pcdn-guard/AGENTS.md)：按平台拦截视频 PCDN，保留常规播放线路。
