@@ -21,6 +21,7 @@
 - `pnpm typecheck`：运行严格 TypeScript 类型检查。
 - `pnpm test`：运行全部测试。
 - `pnpm build`：构建所有 userscript 到 `dist/`。
+- `pnpm build:pages`：基于 `dist/*.user.js` 生成 GitHub Pages 静态同步站点到 `pages-dist/`（供 Violentmonkey `GitHub Compatible` 只读同步使用，不提交到 Git）。
 - `pnpm check`：依次运行 lint、类型检查、测试和构建；提交前必须通过。
 
 开发基线固定为 Node.js 24.21.0 和 pnpm 12.14.0。升级时同步更新 `.nvmrc`、`package.json`、lockfile 和 CI。
@@ -29,7 +30,7 @@
 
 - 一个脚本的源码、测试、metadata、构建配置和设计文档必须放在同一个 `src/<script-name>/` 目录。
 - 根 `tsdown.config.ts` 只登记脚本构建配置，不保存任何脚本细节。
-- 根目录只保存跨脚本工具链与治理配置，不保存业务逻辑。
+- 根目录只保存跨脚本工具链与治理配置，不保存业务逻辑；`scripts/` 仅保存跨脚本构建与发布工具（如 GitHub Pages 同步站点生成脚本）。
 - 不为尚不存在的第二个消费者提取共享模块；确有重复时再提取，并为共享模块建立明确接口和独立文档。
 - `dist/*.user.js` 是生成产物。修改源码后运行 `pnpm build` 并一起提交。
 - 不新增 README。项目级约定写在本文件，脚本级上下文写在对应目录的 `AGENTS.md`。

@@ -25,4 +25,5 @@ jobs:
       - run: pnpm check
       - name: Verify generated userscripts are current
         run: git diff --exit-code -- dist
+      - run: pnpm build:pages
       - run: pnpm audit --audit-level high
